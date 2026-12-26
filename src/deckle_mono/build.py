@@ -52,7 +52,7 @@ from .params import (
 )
 
 
-VERSION_STR = "Version 1.100"
+VERSION_STR = "Version 1.200"
 COPYRIGHT_STR = "Copyright 2026 Deckle Mono Project. Original parametric outlines licensed under SIL OFL 1.1."
 
 
@@ -132,7 +132,7 @@ def _name_strings(s: StyleParams) -> dict[str, str]:
         "copyright": COPYRIGHT_STR,
         "familyName": ribbi_family,
         "styleName": ribbi_style,
-        "uniqueFontIdentifier": f"1.100;DCKL;{s.ps_name}",
+        "uniqueFontIdentifier": f"1.200;DCKL;{s.ps_name}",
         "fullName": s.full_name,
         "version": VERSION_STR,
         "psName": s.ps_name,
@@ -180,7 +180,7 @@ def _configure_common_tables(
         modified=now_ts,
         macStyle=mac_style,
         lowestRecPPEM=8,
-        fontRevision=1.1,
+        fontRevision=1.2,
     )
 
     # fsSelection bits: bit 0 = ITALIC, bit 5 = BOLD, bit 6 = REGULAR, bit 7 = USE_TYPO_METRICS

@@ -1,6 +1,6 @@
 [project]
 name = "deckle-mono"
-version = "1.1.0"
+version = "1.2.0"
 description = "Deckle Mono — An original humanist book-serif monospace typeface engineered from scratch for reading code on E-Ink displays."
 readme = "README.md"
 requires-python = ">=3.11"

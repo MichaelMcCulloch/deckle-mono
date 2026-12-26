@@ -169,8 +169,10 @@ def build_digits_and_ascii_punct(s: StyleParams) -> dict[str, pathops.Path]:
         # Code delimiters & operators take a subtle half-slant or zero-slant?
         # Subtle 4.5-deg optical slant on parens/slashes/quotes keeps rhythm while math stays crisp!
         for k, v in upright_or_mild.items():
-            if k in {"slash", "backslash", "parenleft", "parenright", "bracketleft", "bracketright", "braceleft", "braceright"}:
+            if k in {"slash", "backslash"}:
                 out[k] = slant_italic(v, s.slope_deg * 0.45, pivot_y=MATH_AXIS)
+            elif k in {"parenleft", "parenright", "bracketleft", "bracketright", "braceleft", "braceright"}:
+                out[k] = slant_italic(v, s.slope_deg * 0.75, pivot_y=MATH_AXIS)
             else:
                 out[k] = v
     else:
@@ -286,19 +288,20 @@ def _num_5(s: StyleParams) -> pathops.Path:
 
 
 def _num_6(s: StyleParams) -> pathops.Path:
+    """Wide-aperture `6` (and rotated `9`) so 8pt gutter `6 / 8 / 9` never blur together."""
     F = FIG_HEIGHT
     ov = s.overshoot
-    b_top = F * 0.57
+    b_top = F * 0.525
     b_cy = 0.5 * (-ov + b_top)
     b_ry = 0.5 * (b_top + ov)
-    bowl = calligraphic_oval_ring(306.0, b_cy, 186.0, b_ry, s.bowl_v * 0.94, s.stem_h * 0.95, stress_deg=s.stress_deg)
+    bowl = calligraphic_oval_ring(306.0, b_cy, 184.0, b_ry, s.bowl_v * 0.92, s.stem_h * 0.94, stress_deg=s.stress_deg)
     top_c = F + ov - s.stem_h * 0.5
     back_segs: list[CubicSeg] = [
-        ((124.0, b_cy + 10.0), (122.0, F * 0.74), (212.0, top_c), (358.0, top_c)),
-        ((358.0, top_c), (402.0, top_c), (438.0, top_c - 12.0), (462.0, F * 0.84)),
+        ((126.0, b_cy + 8.0), (124.0, F * 0.76), (214.0, top_c), (354.0, top_c)),
+        ((354.0, top_c), (396.0, top_c), (428.0, top_c - 8.0), (450.0, F * 0.89)),
     ]
-    back = modulated_stroke(back_segs, w_v=s.bowl_v * 0.96, w_h=s.stem_h, stress_deg=s.stress_deg)
-    lobe = book_dot(450.0, F * 0.84, s.dot_radius * 0.88, s.dot_radius * 0.82)
+    back = modulated_stroke(back_segs, w_v=s.bowl_v * 0.95, w_h=s.stem_h * 0.96, stress_deg=s.stress_deg)
+    lobe = book_dot(440.0, F * 0.885, s.dot_radius * 0.86, s.dot_radius * 0.80)
     return union_all([bowl, back, lobe])
 
 
@@ -721,12 +724,13 @@ def _p_guillemet(s: StyleParams, double: bool, right: bool) -> pathops.Path:
 
 
 def _p_caret(s: StyleParams) -> pathops.Path:
-    yt = CAP_HEIGHT + 16.0
-    yb = CAP_HEIGHT - 224.0
-    w = s.code_stroke * 0.94
+    """Operator-height programming caret / bitwise XOR (`packed_hdr ^ hdr_mask[0]`)."""
+    yt = 576.0
+    yb = 294.0
+    w = s.code_stroke * 0.98
     return union_all([
-        diagonal_bar_butt(136.0, yb, CENTER_X, yt, w, round_caps=True),
-        diagonal_bar_butt(CENTER_X, yt, 464.0, yb, w, round_caps=True),
+        diagonal_bar_butt(112.0, yb, CENTER_X, yt, w, round_caps=True),
+        diagonal_bar_butt(CENTER_X, yt, 488.0, yb, w, round_caps=True),
     ])
 
 

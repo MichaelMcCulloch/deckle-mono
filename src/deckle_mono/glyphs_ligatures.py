@@ -153,7 +153,7 @@ def build_coding_ligatures(s: StyleParams) -> tuple[dict[str, pathops.Path], lis
         ("greater",),
     )
 
-    # ... (harmonious editorial 3-cell spread ellipsis)
+    # ... (harmonious editorial 3-cell spread ellipsis) & ..= (Rust inclusive range 0..=max)
     r_dot = s.dot_radius * 1.10
     yd = r_dot - 8.0
     add(
@@ -162,6 +162,18 @@ def build_coding_ligatures(s: StyleParams) -> tuple[dict[str, pathops.Path], lis
         union_all([book_dot(360.0, yd, r_dot), book_dot(900.0, yd, r_dot), book_dot(1440.0, yd, r_dot)]),
         ("period",),
         ("period",),
+    )
+    add(
+        "period_period_equal.liga",
+        ("period", "period", "equal"),
+        union_all([
+            book_dot(390.0, yd, r_dot * 0.98),
+            book_dot(740.0, yd, r_dot * 0.98),
+            hbar(960.0, 1656.0, ym + 92.0, cw * 0.94),
+            hbar(960.0, 1656.0, ym - 92.0, cw * 0.94),
+        ]),
+        ("period",),
+        ("equal", "greater"),
     )
 
     # ::: (triple scope colon)
@@ -232,18 +244,18 @@ def build_coding_ligatures(s: StyleParams) -> tuple[dict[str, pathops.Path], lis
     # 2-CHARACTER LIGATURES (Span: [0, 1200])
     # ========================================================================
 
-    # -> (right arrow) & <- (left arrow)
+    # -> (right arrow) & <- (left arrow) — tucked outer breathing room + fuller sculpted chevron head
     add(
         "hyphen_greater.liga",
         ("hyphen", "greater"),
-        union_all([hbar(108.0, 1048.0, ym, cw), chev_right(1086.0)]),
+        union_all([hbar(168.0, 992.0, ym, cw), chev_right(1036.0, dy=208.0, dx=246.0)]),
         ("hyphen", "less"),
         ("greater",),
     )
     add(
         "less_hyphen.liga",
         ("less", "hyphen"),
-        union_all([hbar(152.0, 1092.0, ym, cw), chev_left(114.0)]),
+        union_all([hbar(208.0, 1032.0, ym, cw), chev_left(164.0, dy=208.0, dx=246.0)]),
         ("less",),
         ("hyphen", "greater"),
     )
@@ -253,11 +265,11 @@ def build_coding_ligatures(s: StyleParams) -> tuple[dict[str, pathops.Path], lis
         "equal_greater.liga",
         ("equal", "greater"),
         union_all([
-            hbar(108.0, 964.0, ym + 76.0, cw * 0.86),
-            hbar(108.0, 964.0, ym - 76.0, cw * 0.86),
-            chev_right(1088.0, dy=208.0, dx=228.0),
+            hbar(160.0, 916.0, ym + 76.0, cw * 0.86),
+            hbar(160.0, 916.0, ym - 76.0, cw * 0.86),
+            chev_right(1042.0, dy=212.0, dx=244.0),
         ]),
-        ("equal", "exclam", "less"),
+        ("equal", "exclam", "less", "period"),
         ("greater",),
     )
 
@@ -271,12 +283,20 @@ def build_coding_ligatures(s: StyleParams) -> tuple[dict[str, pathops.Path], lis
     add("less_equal.liga", ("less", "equal"), le2, ("less",), ("equal", "greater"))
     add("greater_equal.liga", ("greater", "equal"), ge2, ("greater", "hyphen", "equal"), ("equal",))
 
-    # == (wide connected double equals) & != (wide not-equal)
+    # == (wide connected double equals) & != (wide not-equal) & .. (Rust/Kotlin/Swift range dots)
     eq2 = union_all([
-        hbar(112.0, 1088.0, ym + 92.0, cw * 0.94),
-        hbar(112.0, 1088.0, ym - 92.0, cw * 0.94),
+        hbar(136.0, 1064.0, ym + 92.0, cw * 0.94),
+        hbar(136.0, 1064.0, ym - 92.0, cw * 0.94),
     ])
-    add("equal_equal.liga", ("equal", "equal"), eq2, ("equal", "exclam", "less", "greater", "colon"), ("equal", "greater"))
+    add("equal_equal.liga", ("equal", "equal"), eq2, ("equal", "exclam", "less", "greater", "colon", "period"), ("equal", "greater"))
+
+    add(
+        "period_period.liga",
+        ("period", "period"),
+        union_all([book_dot(422.0, yd, r_dot), book_dot(778.0, yd, r_dot)]),
+        ("period",),
+        ("period", "equal"),
+    )
 
     neq2 = union_all([
         eq2,
@@ -409,15 +429,19 @@ def build_coding_ligatures(s: StyleParams) -> tuple[dict[str, pathops.Path], lis
         ("slash",),
     )
 
-    # ?? (nullish coalescing) & #[ (Rust attribute opener)
+    # ?? (nullish coalescing) & #[ (Rust attribute opener — slant-matched in Italic!)
     q = _p_question(s)
+    hsh = _p_hash(s)
+    brk = _p_bracket(s, False)
     if s.is_italic:
         q = slant_italic(q, s.slope_deg, FIG_HEIGHT * 0.46)
+        hsh = slant_italic(hsh, s.slope_deg, FIG_HEIGHT * 0.46)
+        brk = slant_italic(brk, s.slope_deg * 0.75, ym)
     add("question_question.liga", ("question", "question"), union_all([translate(q, 86.0, 0.0), translate(q, 514.0, 0.0)]), ("question",), ("question",))
     add(
         "numbersign_bracketleft.liga",
         ("numbersign", "bracketleft"),
-        union_all([translate(_p_hash(s), 44.0, 0.0), translate(_p_bracket(s, False), 584.0, 0.0)]),
+        union_all([translate(hsh, 26.0, 0.0), translate(brk, 594.0, 0.0)]),
     )
 
     return glyphs, specs

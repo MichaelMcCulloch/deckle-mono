@@ -19,10 +19,10 @@ CENTER_X: float = 300.0
 # Vertical metrics (1000 UPM)
 BASELINE: float = 0.0
 X_HEIGHT: float = 518.0
-CAP_HEIGHT: float = 692.0
+CAP_HEIGHT: float = 670.0       # Calmer Bringhurst inline book capitals so ALL_CAPS never shout
 ASCENDER: float = 746.0
 DESCENDER: float = -214.0
-FIG_HEIGHT: float = 684.0       # Lining code numerals slightly calmer than screaming caps
+FIG_HEIGHT: float = 666.0       # Lining code numerals matched harmoniously to inline capitals
 MATH_AXIS: float = 266.0        # Optical center for + - = < > * ~ ->
 PAREN_TOP: float = 748.0
 PAREN_BOT: float = -196.0

@@ -27,13 +27,13 @@ Named after the feathered *deckle edge* of handmade book paper, every contour is
    - `0` (editorial diamond-dotted default; slashed `0` via OpenType `zero` / `ss01`) vs `O` (wider tilted-axis book oval) vs `Q` (lyrical below-baseline tail).
    - `1` (angled flag nose + wide serif base) vs `l` (`746 UPM` tall ascender + sloped wedge head serif) vs `I` (`692 UPM` symmetric cross-serifed capital) vs `|` (`968 UPM` unserifed full-cell bar).
 
-4. **38 Seamless Contextual Programming Ligatures (`calt`, enabled by default):**
+4. **40 Seamless Contextual Programming Ligatures (`calt`, enabled by default):**
    - Multi-cell negative-LSB unified contours (`lig_spacer` + `*.liga`, every glyph strictly `600 UPM` in `hmtx` so `FT_FACE_FLAG_FIXED_WIDTH` and `spacing=100` hold everywhere) with 4+ run context guards:
    - **Arrows & Pipes:** `->` `<-` `-->` `<--` `<->` `=>` `==>` `<==` `<=>` `|>` `<|` `<|>`
    - **Comparisons & Shifts:** `==` `===` `!=` `!==` `<=` `>=` `<>` `~=` `=~` `<<` `>>` `<<=` `>>=`
-   - **Scope, Operators & Comments:** `::` `:::` `:=` `++` `--` `||` `...` `??` `#[` `//` `///` `/*` `*/`
+   - **Scope, Ranges, Operators & Comments:** `::` `:::` `:=` `..` `..=` `...` `++` `--` `||` `??` `#[` `//` `///` `/*` `*/`
 
-5. **539 Glyphs / 493 Unicode Codepoints per Style:**
+5. **541 Glyphs / 493 Unicode Codepoints per Style:**
    - 100% Printable ASCII (`U+0020..U+007E`) & 100% Latin-1 Supplement (`U+00A0..U+00FF`)
    - Central European Latin Extended (`Č, Ř, Š, Ž, Ł, Ő, Ű, Œ, æ, ß, ð, þ, ƒ, ı, ...`)
    - Editorial Typography & Currency (`‘ ’ “ ” „ ‚ ‹ › « » – — … † ‡ § ¶ ‰ ※ ‽ $ ¢ £ ¤ ¥ € ₹ ₽ ₿ © ® ™`)

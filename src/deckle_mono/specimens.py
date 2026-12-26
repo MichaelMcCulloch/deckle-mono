@@ -129,7 +129,7 @@ Accented Latin:  ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ  àáâã�
 
 <span font_desc="Deckle Mono 12">Arrows &amp; Pipes:   -&gt;  &lt;-  --&gt;  &lt;--  &lt;-&gt;  =&gt;  ==&gt;  &lt;==  &lt;=&gt;  |&gt;  &lt;|  &lt;|&gt;
 Comparisons:      ==  ===  !=  !==  &lt;=  &gt;=  &lt;&gt;  ~=  =~  &lt;&lt;  &gt;&gt;  &lt;&lt;=  &gt;&gt;=
-Scope &amp; Syntax:   ::  :::  :=  ++  --  ||  ...  ??  #[  //  ///  /*  */
+Scope &amp; Syntax:   ::  :::  :=  ..  ..=  ...  ++  --  ||  ??  #[  //  ///  /*  */
 Run Guards:       ====  ----  ////  &lt;---&gt;  (4+ operator runs stay cleanly un-fractured)</span>
 
 <span font_desc="Deckle Mono 11.5">ASCII Printable:  ! " # $ % &amp; ' ( ) * + , - . / : ; &lt; = &gt; ? @ [ \\ ] ^ _ ` { | } ~
@@ -149,35 +149,29 @@ Unicode Arrows:   ← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ↵ ⇐ ⇑ ⇒ ⇓ �
     _render_pango_markup(sym_markup, p2, otf_dir, dpi=220)
 
     # 3. Simulated 300 PPI Carta 1200 E-Ink Code Reader View (tested against TTF build!)
-    code_markup = """<span font_desc="Deckle Mono Bold 10.5" foreground="#33322E">╭─ chapter_iv/reconcile.rs ─────────────────────────────────────── 300 PPI Carta E-Ink ─╮</span>
-<span font_desc="Deckle Mono Medium Italic 10.5" foreground="#4C4A44">/// Reconciles algebraic F₂⁶⁴ peelable sketches across an offline sneakernet quire.
-/// Set in Medium Italic (500i) — stays crisp above the #77 L*50 Carta dither knee.</span>
-<span font_desc="Deckle Mono 10.5"><span font_desc="Deckle Mono Bold 10.5">#[derive(Clone, Debug, PartialEq, Eq)]</span>
-<span font_desc="Deckle Mono Bold 10.5">pub struct</span> SketchCell&lt;<span font_desc="Deckle Mono Italic 10.5">'a</span>&gt; {
-    <span font_desc="Deckle Mono Bold 10.5">pub</span> count:   i64,
-    <span font_desc="Deckle Mono Bold 10.5">pub</span> xor_id:  u64,        <span font_desc="Deckle Mono Italic 10.5" foreground="#52504A">// 0x00FF_1lI| != 0xO0O0</span>
-    <span font_desc="Deckle Mono Bold 10.5">pub</span> label:   &amp;<span font_desc="Deckle Mono Italic 10.5">'a</span> str,
-}
-
-<span font_desc="Deckle Mono Bold 10.5">pub fn</span> peel_frontier(cells: &amp;[SketchCell&lt;<span font_desc="Deckle Mono Italic 10.5">'_</span>&gt;], limit: usize) -&gt; Option&lt;Vec&lt;u64&gt;&gt; {
-    <span font_desc="Deckle Mono Bold 10.5">if</span> cells.is_empty() || limit == 0 {
-        <span font_desc="Deckle Mono Bold 10.5">return</span> None;
-    }
-    <span font_desc="Deckle Mono Bold 10.5">let</span> threshold := (limit &lt;&lt; 1) + 1;
-    <span font_desc="Deckle Mono Bold 10.5">let</span> pure: Vec&lt;u64&gt; = cells
-        .iter()
-        .filter(|c| c.count == 1 || c.count == -1)
-        .filter(|c| c.xor_id != 0 &amp;&amp; (c.xor_id as usize) &lt;= threshold)
-        .map(|c| c.xor_id)
-        .collect();
+    code_markup = """<span font_desc="Deckle Mono Bold 10.5" foreground="#33322E">╭─ crates/mycelium-wire/src/envelope.rs ────────────────────────── 300 PPI Carta E-Ink ─╮</span>
+<span font_desc="Deckle Mono Medium Italic 10.5" foreground="#4C4A44">/// Peek the 4-bit AmneziaWG message tag in O(1) time with a single-byte XOF read.
+/// v1.2: calmer inline ALL_CAPS, W ink-traps, .. / ..= ranges, XOR ^, 6/8/9 gutter.</span>
+<span font_desc="Deckle Mono 10.5"><span font_desc="Deckle Mono Medium Italic 10.5">#[must_use]</span>
+<span font_desc="Deckle Mono Bold 10.5">pub fn</span> seal_amnezia_wire_frame(
+    696  net_key: &amp;[u8; 32],
+    698  max_junk_prefix: u8,
+    699  payload: &amp;[u8],
+) -&gt; Result&lt;Vec&lt;u8&gt;, WireError&gt; {
+    <span font_desc="Deckle Mono Bold 10.5">let</span> max_payload = MAX_OUTER_UDP_PAYLOAD - AMNEZIA_WIRE_MIN_OVERHEAD;
+    <span font_desc="Deckle Mono Bold 10.5">let</span> junk_len = <span font_desc="Deckle Mono Bold 10.5">if</span> clamped == 0 { 0u8 } <span font_desc="Deckle Mono Bold 10.5">else</span> { rng.random_range(0..=clamped) };
+    <span font_desc="Deckle Mono Bold 10.5">let</span> salt: [u8; AMNEZIA_WIRE_SALT_BYTES] = pkt[..AMNEZIA_WIRE_SALT_BYTES].try_into()?;
+    out.push(packed_hdr ^ hdr_mask[0]);
+    rng.fill_bytes(&amp;<span font_desc="Deckle Mono Bold 10.5">mut</span> out[start..]);
+    debug_assert!(total_len &lt;= MAX_OUTER_UDP_PAYLOAD);
 
     <span font_desc="Deckle Mono Bold 10.5">match</span> pure.len() {
-        0 =&gt; None,
-        n <span font_desc="Deckle Mono Bold 10.5">if</span> n &gt;= 1 =&gt; Some(pure),
-        _ =&gt; unreachable!(<span font_desc="Deckle Mono Italic 10.5">"invariant: ∀ n ∈ ℕ, n &gt;= 0"</span>),
+        0 =&gt; Err(WireError::FrameTooLarge { len: payload.len(), max: max_payload }),
+        n <span font_desc="Deckle Mono Bold 10.5">if</span> n &gt;= 1 =&gt; Ok(out),
+        _ =&gt; unreachable!(<span font_desc="Deckle Mono Medium Italic 10.5">"invariant: ∀ n ∈ ℕ, F₂⁶⁴ &gt;= 0"</span>),
     }
 }</span>
-<span font_desc="Deckle Mono Medium 9.5" foreground="#3A3834">╰─ Medium (500) Status:  λ = 0.68 contrast · x-height 51.8% · 12pt/10pt crisp ── pg. 42 ─╯</span>"""
+<span font_desc="Deckle Mono Medium 9.5" foreground="#3A3834">╰─ Deckle Mono v1.2.0 · 40 calt ligatures · 668/670 inline caps · 6896 698 ── pg. 42 ─╯</span>"""
 
     p3 = spec_dir / "specimen_eink_code.png"
     _render_pango_markup(code_markup, p3, ttf_dir, dpi=300, bg="#F2EFE8", fg="#1C1C1A", margin=56)

@@ -76,16 +76,16 @@ def build_uppercase(s: StyleParams) -> dict[str, pathops.Path]:
 def _cap_A(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
     apex_y = H + 8.0
-    xL, xR = 114.0, 486.0
+    xL, xR = 126.0, 474.0
+    se = s.serif_ext * 0.86
     left_leg = diagonal_limb(CENTER_X - 8.0, apex_y, xL, 0.0, s.diag_thin)
     right_leg = diagonal_limb(CENTER_X + 8.0, apex_y, xR, 0.0, s.diag_thick)
-    bar = hbar(176.0, 424.0, H * 0.36, s.stem_h * 0.94)
-    fL = foot_serif(xL, 0.0, s.diag_thin, s.serif_ext * 0.85, s.serif_ext * 0.72, s.serif_slab, s.serif_bracket)
-    fR = foot_serif(xR, 0.0, s.diag_thick, s.serif_ext * 0.72, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
+    bar = hbar(184.0, 416.0, H * 0.36, s.stem_h * 0.94)
+    fL = foot_serif(xL, 0.0, s.diag_thin, se * 0.84, se * 0.70, s.serif_slab, s.serif_bracket)
+    fR = foot_serif(xR, 0.0, s.diag_thick, se * 0.70, se * 0.84, s.serif_slab, s.serif_bracket)
     body = union_all([left_leg, right_leg, bar, fL, fR])
     body = diff_path(body, rect(-50.0, H + 4.0, 650.0, H + 120.0))
-    # Subtle E-Ink inner apex ink-trap
-    trap = vertex_ink_trap(CENTER_X - 2.0, H - 38.0, H - 190.0, tip_hw=3.5, mouth_hw=18.0)
+    trap = vertex_ink_trap(CENTER_X - 2.0, H - 36.0, H - 185.0, tip_hw=3.5, mouth_hw=18.0)
     return diff_path(body, trap)
 
 
@@ -103,16 +103,17 @@ def _bowl_lobe_right(x_left: float, x_right: float, y_bot: float, y_top: float, 
 
 def _cap_B(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 152.0
+    xS = 160.0
+    se = s.serif_ext * 0.88
     mid_y = H * 0.525
     stem = vstem(xS, 0.0, H, s.stem_v)
-    top_s = cap_serif(xS, H, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bot_s = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    upper = _bowl_lobe_right(xS + 32.0, 474.0, mid_y - s.stem_h * 0.48, H, s.bowl_v * 0.94, s.stem_h * 0.95, s.stress_deg)
-    lower = _bowl_lobe_right(xS + 36.0, 500.0, 0.0, mid_y + s.stem_h * 0.48, s.bowl_v, s.stem_h, s.stress_deg)
-    top_bar = rect(xS, H - s.stem_h * 0.95, xS + 55.0, H)
-    mid_bar = rect(xS, mid_y - s.stem_h * 0.48, xS + 55.0, mid_y + s.stem_h * 0.48)
-    bot_bar = rect(xS, 0.0, xS + 60.0, s.stem_h)
+    top_s = cap_serif(xS, H, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bot_s = foot_serif(xS, 0.0, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    upper = _bowl_lobe_right(xS + 30.0, 466.0, mid_y - s.stem_h * 0.48, H, s.bowl_v * 0.94, s.stem_h * 0.95, s.stress_deg)
+    lower = _bowl_lobe_right(xS + 34.0, 490.0, 0.0, mid_y + s.stem_h * 0.48, s.bowl_v, s.stem_h, s.stress_deg)
+    top_bar = rect(xS, H - s.stem_h * 0.95, xS + 52.0, H)
+    mid_bar = rect(xS, mid_y - s.stem_h * 0.48, xS + 52.0, mid_y + s.stem_h * 0.48)
+    bot_bar = rect(xS, 0.0, xS + 56.0, s.stem_h)
     return union_all([stem, top_s, bot_s, upper, lower, top_bar, mid_bar, bot_bar])
 
 
@@ -120,64 +121,64 @@ def _cap_C(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
     ov = s.overshoot
     cy = H * 0.5
-    rx, ry = 216.0, cy + ov
+    rx, ry = 204.0, cy + ov
     cx = 310.0
     ring = calligraphic_oval_ring(cx, cy, rx, ry, s.bowl_v, s.stem_h, stress_deg=s.stress_deg)
-    # Open generous right-side aperture for E-Ink clarity
     cut = polygon([(cx + 12.0, cy + 4.0), (650.0, H * 0.77), (650.0, H * 0.21)])
     arc = diff_path(ring, cut)
-    # Smoothly integrated transitional upper book-serif beak & warm lower terminal lobe
     beak_top = polygon([
-        (cx + rx - 108.0, H - s.stem_h * 0.85),
-        (cx + rx - 14.0, H - 18.0),
+        (cx + rx - 104.0, H - s.stem_h * 0.85),
+        (cx + rx - 14.0, H - 16.0),
         (cx + rx - 8.0, H * 0.71),
         (cx + rx - s.serif_slab - 14.0, H * 0.72),
-        (cx + rx - s.serif_slab - 36.0, H - s.stem_h * 1.15),
+        (cx + rx - s.serif_slab - 34.0, H - s.stem_h * 1.15),
     ])
-    lobe_bot = terminal_beak(cx + rx - 30.0, H * 0.21, 38.0, s.stem_h * 0.60, s.stem_h * 0.46)
+    lobe_bot = terminal_beak(cx + rx - 28.0, H * 0.21, 38.0, s.stem_h * 0.60, s.stem_h * 0.46)
     return union_all([arc, beak_top, lobe_bot])
 
 
 def _cap_D(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 148.0
+    xS = 158.0
+    se = s.serif_ext * 0.88
     stem = vstem(xS, 0.0, H, s.stem_v)
-    top_s = cap_serif(xS, H, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bot_s = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bowl = _bowl_lobe_right(xS + 44.0, 504.0, 0.0, H, s.bowl_v, s.stem_h, s.stress_deg)
-    t_bar = rect(xS, H - s.stem_h, xS + 62.0, H)
-    b_bar = rect(xS, 0.0, xS + 62.0, s.stem_h)
+    top_s = cap_serif(xS, H, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bot_s = foot_serif(xS, 0.0, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bowl = _bowl_lobe_right(xS + 40.0, 492.0, 0.0, H, s.bowl_v, s.stem_h, s.stress_deg)
+    t_bar = rect(xS, H - s.stem_h, xS + 58.0, H)
+    b_bar = rect(xS, 0.0, xS + 58.0, s.stem_h)
     return union_all([stem, top_s, bot_s, bowl, t_bar, b_bar])
 
 
 def _cap_E(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 156.0
-    xTop, xMid, xBot = 486.0, 434.0, 496.0
+    xS = 166.0
+    se = s.serif_ext * 0.88
+    xTop, xMid, xBot = 474.0, 424.0, 484.0
     stem = vstem(xS, 0.0, H, s.stem_v)
-    ts = cap_serif(xS, H, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
+    ts = cap_serif(xS, H, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
     top_arm = rect(xS, H - s.stem_h, xTop, H)
     mid_arm = hbar(xS, xMid, H * 0.515, s.stem_h * 0.94)
     bot_arm = rect(xS, 0.0, xBot, s.stem_h)
-    as_top = arm_serif_v(xTop, H - s.stem_h, -s.stem_h, 74.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False)
-    as_bot = arm_serif_v(xBot, s.stem_h, s.stem_h, 80.0, s.serif_slab, s.serif_bracket * 0.9, point_up=True)
-    # Classic small symmetric cross-serif on middle arm of E
-    mid_s = vstem(xMid - s.serif_slab * 0.45, H * 0.515 - 64.0, H * 0.515 + 64.0, s.serif_slab * 0.9)
+    as_top = arm_serif_v(xTop, H - s.stem_h, -s.stem_h, 70.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False)
+    as_bot = arm_serif_v(xBot, s.stem_h, s.stem_h, 76.0, s.serif_slab, s.serif_bracket * 0.9, point_up=True)
+    mid_s = vstem(xMid - s.serif_slab * 0.45, H * 0.515 - 60.0, H * 0.515 + 60.0, s.serif_slab * 0.9)
     return union_all([stem, ts, bs, top_arm, mid_arm, bot_arm, as_top, as_bot, mid_s])
 
 
 def _cap_F(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 160.0
-    xTop, xMid = 490.0, 436.0
+    xS = 168.0
+    se = s.serif_ext * 0.88
+    xTop, xMid = 478.0, 426.0
     stem = vstem(xS, 0.0, H, s.stem_v)
-    ts = cap_serif(xS, H, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, s.serif_ext * 1.15, s.serif_slab, s.serif_bracket)
+    ts = cap_serif(xS, H, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, se, se * 1.15, s.serif_slab, s.serif_bracket)
     top_arm = rect(xS, H - s.stem_h, xTop, H)
     mid_arm = hbar(xS, xMid, H * 0.505, s.stem_h * 0.94)
-    as_top = arm_serif_v(xTop, H - s.stem_h, -s.stem_h, 76.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False)
-    mid_s = vstem(xMid - s.serif_slab * 0.45, H * 0.505 - 64.0, H * 0.505 + 64.0, s.serif_slab * 0.9)
+    as_top = arm_serif_v(xTop, H - s.stem_h, -s.stem_h, 72.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False)
+    mid_s = vstem(xMid - s.serif_slab * 0.45, H * 0.505 - 60.0, H * 0.505 + 60.0, s.serif_slab * 0.9)
     return union_all([stem, ts, bs, top_arm, mid_arm, as_top, mid_s])
 
 
@@ -186,27 +187,28 @@ def _cap_G(s: StyleParams) -> pathops.Path:
     ov = s.overshoot
     cy = H * 0.5
     cx = 304.0
-    rx, ry = 216.0, cy + ov
+    rx, ry = 204.0, cy + ov
     ring = calligraphic_oval_ring(cx, cy, rx, ry, s.bowl_v, s.stem_h, stress_deg=s.stress_deg)
     cut = polygon([(cx + 8.0, cy + 16.0), (650.0, H * 0.77), (650.0, H * 0.40), (cx + 8.0, H * 0.40)])
     arc = diff_path(ring, cut)
     beak_top = polygon([
-        (cx + rx - 108.0, H - s.stem_h * 0.85),
-        (cx + rx - 14.0, H - 18.0),
+        (cx + rx - 104.0, H - s.stem_h * 0.85),
+        (cx + rx - 14.0, H - 16.0),
         (cx + rx - 8.0, H * 0.71),
         (cx + rx - s.serif_slab - 14.0, H * 0.72),
-        (cx + rx - s.serif_slab - 36.0, H - s.stem_h * 1.15),
+        (cx + rx - s.serif_slab - 34.0, H - s.stem_h * 1.15),
     ])
     throat_x = cx + rx - s.stem_v * 0.5 - 6.0
     bar_y = H * 0.43
     spur_stem = vstem(throat_x, H * 0.08, bar_y, s.stem_v * 0.94)
-    cross = cap_serif(throat_x, bar_y, s.stem_v * 0.94, s.serif_ext * 1.15, s.serif_ext * 0.55, s.serif_slab, s.serif_bracket * 0.8)
+    cross = cap_serif(throat_x, bar_y, s.stem_v * 0.94, s.serif_ext * 1.05, s.serif_ext * 0.48, s.serif_slab, s.serif_bracket * 0.8)
     return union_all([arc, beak_top, spur_stem, cross])
 
 
 def _cap_H(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 144.0, 456.0
+    xL, xR = 154.0, 446.0
+    se = s.serif_ext * 0.88
     sL = vstem(xL, 0.0, H, s.stem_v)
     sR = vstem(xR, 0.0, H, s.stem_v)
     bar = hbar(xL, xR, H * 0.515, s.stem_h)
@@ -214,17 +216,17 @@ def _cap_H(s: StyleParams) -> pathops.Path:
         sL,
         sR,
         bar,
-        cap_serif(xL, H, s.stem_v, s.serif_ext, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket),
-        cap_serif(xR, H, s.stem_v, s.serif_ext * 0.82, s.serif_ext, s.serif_slab, s.serif_bracket),
-        foot_serif(xL, 0.0, s.stem_v, s.serif_ext, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket),
-        foot_serif(xR, 0.0, s.stem_v, s.serif_ext * 0.82, s.serif_ext, s.serif_slab, s.serif_bracket),
+        cap_serif(xL, H, s.stem_v, se, se * 0.80, s.serif_slab, s.serif_bracket),
+        cap_serif(xR, H, s.stem_v, se * 0.80, se, s.serif_slab, s.serif_bracket),
+        foot_serif(xL, 0.0, s.stem_v, se, se * 0.80, s.serif_slab, s.serif_bracket),
+        foot_serif(xR, 0.0, s.stem_v, se * 0.80, se, s.serif_slab, s.serif_bracket),
     ]
     return union_all(parts)
 
 
 def _cap_I(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    ext = s.serif_ext * 1.75  # Generous editorial cross-serifs for zero I/l/1 ambiguity
+    ext = s.serif_ext * 1.56  # Generous cross-serifs without colliding into M/W/N in ALL_CAPS
     stem = vstem(CENTER_X, 0.0, H, s.stem_v)
     ts = cap_serif(CENTER_X, H, s.stem_v, ext, ext, s.serif_slab, s.serif_bracket)
     bs = foot_serif(CENTER_X, 0.0, s.stem_v, ext, ext, s.serif_slab, s.serif_bracket)
@@ -252,79 +254,82 @@ def _cap_J(s: StyleParams) -> pathops.Path:
 def _cap_K(s: StyleParams) -> pathops.Path:
     """Bookerly-inspired editorial K: bracketed upper arm serif, clean swept lower leg."""
     H = CAP_HEIGHT
-    xS = 148.0
-    xArm = 468.0
-    xLeg = 492.0
+    xS = 158.0
+    se = s.serif_ext * 0.88
+    xArm = 458.0
+    xLeg = 480.0
     stem = vstem(xS, 0.0, H, s.stem_v)
-    ts = cap_serif(xS, H, s.stem_v, s.serif_ext, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
+    ts = cap_serif(xS, H, s.stem_v, se, se * 0.85, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, se, se * 0.85, s.serif_slab, s.serif_bracket)
 
     arm = diagonal_limb(xArm, H, xS + s.stem_v * 0.35, H * 0.42, s.diag_thin)
-    arm_ts = cap_serif(xArm, H, s.diag_thin, s.serif_ext * 0.85, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
+    arm_ts = cap_serif(xArm, H, s.diag_thin, se * 0.85, se * 0.85, s.serif_slab, s.serif_bracket)
 
-    # Swept lower leg attaches cleanly along the upper arm with subtle outward foot spur (no inner serif clutter!)
-    leg = diagonal_limb(xS + 98.0, H * 0.535, xLeg, 0.0, s.diag_thick)
-    leg_foot = foot_serif(xLeg, 0.0, s.diag_thick, 0.0, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
+    leg = diagonal_limb(xS + 94.0, H * 0.535, xLeg, 0.0, s.diag_thick)
+    leg_foot = foot_serif(xLeg, 0.0, s.diag_thick, 0.0, se * 0.85, s.serif_slab, s.serif_bracket)
     return union_all([stem, ts, bs, arm, arm_ts, leg, leg_foot])
 
 
 def _cap_L(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 160.0
-    xBot = 496.0
+    xS = 168.0
+    se = s.serif_ext * 0.88
+    xBot = 484.0
     stem = vstem(xS, 0.0, H, s.stem_v)
-    ts = cap_serif(xS, H, s.stem_v, s.serif_ext, s.serif_ext * 1.15, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
+    ts = cap_serif(xS, H, s.stem_v, se, se * 1.15, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
     bot_arm = rect(xS, 0.0, xBot, s.stem_h)
-    as_bot = arm_serif_v(xBot, s.stem_h, s.stem_h, 92.0, s.serif_slab, s.serif_bracket, point_up=True)
+    as_bot = arm_serif_v(xBot, s.stem_h, s.stem_h, 86.0, s.serif_slab, s.serif_bracket, point_up=True)
     return union_all([stem, ts, bs, bot_arm, as_bot])
 
 
 def _cap_M(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 114.0, 486.0
-    thin_v = s.stem_v * 0.78
-    thick_v = s.stem_v * 0.88
+    xL, xR = 120.0, 480.0
+    se = s.serif_ext * 0.86
+    thin_v = s.stem_v * 0.75
+    thick_v = s.stem_v * 0.85
     sL = vstem(xL, 0.0, H, thin_v)
     sR = vstem(xR, 0.0, H, thick_v)
-    y_vertex = 52.0
-    dL = diagonal_limb(xL + thin_v * 0.28, H, CENTER_X - 4.0, y_vertex, s.diag_thick * 0.84)
-    dR = diagonal_limb(xR - thick_v * 0.28, H, CENTER_X + 4.0, y_vertex, s.diag_thin * 0.84)
+    y_vertex = 64.0
+    dL = diagonal_limb(xL + thin_v * 0.28, H, CENTER_X - 4.0, y_vertex, s.diag_thick * 0.78)
+    dR = diagonal_limb(xR - thick_v * 0.28, H, CENTER_X + 4.0, y_vertex, s.diag_thin * 0.76)
     parts = [
         sL,
         sR,
         dL,
         dR,
-        cap_serif(xL, H, thin_v, s.serif_ext * 0.80, 0.0, s.serif_slab, s.serif_bracket),
-        cap_serif(xR, H, thick_v, 0.0, s.serif_ext * 0.80, s.serif_slab, s.serif_bracket),
-        foot_serif(xL, 0.0, thin_v, s.serif_ext * 0.80, s.serif_ext * 0.72, s.serif_slab, s.serif_bracket),
-        foot_serif(xR, 0.0, thick_v, s.serif_ext * 0.72, s.serif_ext * 0.80, s.serif_slab, s.serif_bracket),
+        cap_serif(xL, H, thin_v, se * 0.78, 0.0, s.serif_slab, s.serif_bracket),
+        cap_serif(xR, H, thick_v, 0.0, se * 0.78, s.serif_slab, s.serif_bracket),
+        foot_serif(xL, 0.0, thin_v, se * 0.78, se * 0.68, s.serif_slab, s.serif_bracket),
+        foot_serif(xR, 0.0, thick_v, se * 0.68, se * 0.78, s.serif_slab, s.serif_bracket),
     ]
     body = union_all(parts)
     body = diff_path(body, rect(-50.0, H, 650.0, H + 120.0))
     body = diff_path(body, rect(CENTER_X - 80.0, -50.0, CENTER_X + 80.0, y_vertex))
     traps = union_all([
-        vertex_ink_trap(CENTER_X + 2.0, y_vertex + 34.0, y_vertex + 210.0, tip_hw=3.5, mouth_hw=18.0),
-        vertex_ink_trap(xL + thin_v * 0.5 + 4.0, H - 36.0, H - 200.0, tip_hw=3.0, mouth_hw=14.0),
-        vertex_ink_trap(xR - thick_v * 0.5 - 4.0, H - 36.0, H - 200.0, tip_hw=3.0, mouth_hw=14.0),
+        vertex_ink_trap(CENTER_X + 2.0, y_vertex + 30.0, y_vertex + 210.0, tip_hw=3.5, mouth_hw=19.0),
+        vertex_ink_trap(xL + thin_v * 0.5 + 4.0, H - 34.0, H - 200.0, tip_hw=3.0, mouth_hw=15.0),
+        vertex_ink_trap(xR - thick_v * 0.5 - 4.0, H - 34.0, H - 200.0, tip_hw=3.0, mouth_hw=15.0),
     ])
     return diff_path(body, traps)
 
 
 def _cap_N(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 142.0, 458.0
-    thin_v = s.stem_v * 0.82
+    xL, xR = 152.0, 448.0
+    se = s.serif_ext * 0.88
+    thin_v = s.stem_v * 0.80
     sL = vstem(xL, 0.0, H, thin_v)
     sR = vstem(xR, 0.0, H, thin_v)
-    diag = diagonal_limb(xL + 8.0, H, xR - 8.0, 0.0, s.diag_thick * 1.02)
+    diag = diagonal_limb(xL + 8.0, H, xR - 8.0, 0.0, s.diag_thick * 0.98)
     parts = [
         sL,
         sR,
         diag,
-        cap_serif(xL, H, thin_v, s.serif_ext * 0.92, 0.0, s.serif_slab, s.serif_bracket),
-        cap_serif(xR, H, thin_v, s.serif_ext * 0.85, s.serif_ext * 0.92, s.serif_slab, s.serif_bracket),
-        foot_serif(xL, 0.0, thin_v, s.serif_ext * 0.92, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket),
+        cap_serif(xL, H, thin_v, se * 0.90, 0.0, s.serif_slab, s.serif_bracket),
+        cap_serif(xR, H, thin_v, se * 0.82, se * 0.90, s.serif_slab, s.serif_bracket),
+        foot_serif(xL, 0.0, thin_v, se * 0.90, se * 0.82, s.serif_slab, s.serif_bracket),
     ]
     body = union_all(parts)
     body = diff_path(body, rect(-50.0, H, 650.0, H + 120.0))
@@ -336,19 +341,20 @@ def _cap_O(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
     ov = s.overshoot
     cy = H * 0.5
-    return calligraphic_oval_ring(CENTER_X, cy, 224.0, cy + ov, s.bowl_v, s.stem_h, stress_deg=s.stress_deg)
+    return calligraphic_oval_ring(CENTER_X, cy, 212.0, cy + ov, s.bowl_v, s.stem_h, stress_deg=s.stress_deg)
 
 
 def _cap_P(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 156.0
+    xS = 164.0
+    se = s.serif_ext * 0.88
     mid_y = H * 0.455
     stem = vstem(xS, 0.0, H, s.stem_v)
-    ts = cap_serif(xS, H, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, s.serif_ext * 1.15, s.serif_slab, s.serif_bracket)
-    bowl = _bowl_lobe_right(xS + 38.0, 492.0, mid_y, H, s.bowl_v * 0.98, s.stem_h, s.stress_deg)
-    t_bar = rect(xS, H - s.stem_h, xS + 58.0, H)
-    m_bar = rect(xS, mid_y, xS + 58.0, mid_y + s.stem_h * 0.96)
+    ts = cap_serif(xS, H, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, se, se * 1.15, s.serif_slab, s.serif_bracket)
+    bowl = _bowl_lobe_right(xS + 34.0, 480.0, mid_y, H, s.bowl_v * 0.98, s.stem_h, s.stress_deg)
+    t_bar = rect(xS, H - s.stem_h, xS + 54.0, H)
+    m_bar = rect(xS, mid_y, xS + 54.0, mid_y + s.stem_h * 0.96)
     return union_all([stem, ts, bs, bowl, t_bar, m_bar])
 
 
@@ -374,24 +380,24 @@ def _cap_Q(s: StyleParams) -> pathops.Path:
 
 def _cap_R(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xS = 148.0
+    xS = 158.0
+    se = s.serif_ext * 0.88
     mid_y = H * 0.48
     stem = vstem(xS, 0.0, H, s.stem_v)
-    ts = cap_serif(xS, H, s.stem_v, s.serif_ext, 0.0, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext, s.serif_ext * 0.90, s.serif_slab, s.serif_bracket)
-    bowl = _bowl_lobe_right(xS + 34.0, 474.0, mid_y, H, s.bowl_v * 0.95, s.stem_h * 0.96, s.stress_deg)
-    t_bar = rect(xS, H - s.stem_h * 0.96, xS + 54.0, H)
-    m_bar = rect(xS, mid_y, xS + 54.0, mid_y + s.stem_h * 0.95)
-    # Gracefully curved editorial R leg with outward foot spur
+    ts = cap_serif(xS, H, s.stem_v, se, 0.0, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, se, se * 0.90, s.serif_slab, s.serif_bracket)
+    bowl = _bowl_lobe_right(xS + 32.0, 466.0, mid_y, H, s.bowl_v * 0.95, s.stem_h * 0.96, s.stress_deg)
+    t_bar = rect(xS, H - s.stem_h * 0.96, xS + 52.0, H)
+    m_bar = rect(xS, mid_y, xS + 52.0, mid_y + s.stem_h * 0.95)
     leg_seg: CubicSeg = (
-        (312.0, mid_y + 24.0),
-        (376.0, mid_y - 18.0),
-        (424.0, 120.0),
-        (482.0, 0.0),
+        (308.0, mid_y + 22.0),
+        (372.0, mid_y - 18.0),
+        (418.0, 116.0),
+        (472.0, 0.0),
     )
     leg = modulated_stroke([leg_seg], w_v=s.diag_thick, w_h=s.stem_h, stress_deg=s.stress_deg)
     leg = diff_path(leg, rect(-50.0, -120.0, 650.0, 0.0))
-    leg_foot = foot_serif(480.0, 0.0, s.diag_thick * 0.92, 0.0, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
+    leg_foot = foot_serif(470.0, 0.0, s.diag_thick * 0.92, 0.0, se * 0.85, s.serif_slab, s.serif_bracket)
     return union_all([stem, ts, bs, bowl, t_bar, m_bar, leg, leg_foot])
 
 
@@ -417,112 +423,120 @@ def _cap_S(s: StyleParams) -> pathops.Path:
 
 def _cap_T(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 92.0, 508.0
+    xL, xR = 104.0, 496.0
+    se = s.serif_ext * 0.88
     stem = vstem(CENTER_X, 0.0, H, s.stem_v)
-    bs = foot_serif(CENTER_X, 0.0, s.stem_v, s.serif_ext * 1.30, s.serif_ext * 1.30, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(CENTER_X, 0.0, s.stem_v, se * 1.30, se * 1.30, s.serif_slab, s.serif_bracket)
     top_bar = rect(xL, H - s.stem_h, xR, H)
-    sL = arm_serif_v(xL, H - s.stem_h, -s.stem_h, 82.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False, point_left=True)
-    sR = arm_serif_v(xR, H - s.stem_h, -s.stem_h, 82.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False, point_left=False)
+    sL = arm_serif_v(xL, H - s.stem_h, -s.stem_h, 76.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False, point_left=True)
+    sR = arm_serif_v(xR, H - s.stem_h, -s.stem_h, 76.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False, point_left=False)
     return union_all([stem, bs, top_bar, sL, sR])
 
 
 def _cap_U(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
     ov = s.overshoot
-    xL, xR = 148.0, 456.0
-    y_turn = 236.0
+    xL, xR = 158.0, 446.0
+    se = s.serif_ext * 0.88
+    y_turn = 228.0
     thin_r = s.stem_v * 0.84
     sL = vstem(xL, y_turn, H, s.stem_v)
     sR = vstem(xR, y_turn, H, thin_r)
     bot_y = -ov + s.stem_h * 0.5
     arch_segs: list[CubicSeg] = [
-        ((xL, y_turn + 12.0), (xL, 76.0), (206.0, bot_y), (302.0, bot_y)),
-        ((302.0, bot_y), (398.0, bot_y), (xR, 76.0), (xR, y_turn + 12.0)),
+        ((xL, y_turn + 12.0), (xL, 76.0), (210.0, bot_y), (302.0, bot_y)),
+        ((302.0, bot_y), (394.0, bot_y), (xR, 76.0), (xR, y_turn + 12.0)),
     ]
     arch = modulated_stroke(arch_segs, w_v=s.stem_v * 0.94, w_h=s.stem_h, stress_deg=s.stress_deg)
-    tsL = cap_serif(xL, H, s.stem_v, s.serif_ext * 0.95, s.serif_ext * 0.80, s.serif_slab, s.serif_bracket)
-    tsR = cap_serif(xR, H, thin_r, s.serif_ext * 0.80, s.serif_ext * 0.95, s.serif_slab, s.serif_bracket)
+    tsL = cap_serif(xL, H, s.stem_v, se * 0.95, se * 0.80, s.serif_slab, s.serif_bracket)
+    tsR = cap_serif(xR, H, thin_r, se * 0.80, se * 0.95, s.serif_slab, s.serif_bracket)
     return union_all([sL, sR, arch, tsL, tsR])
 
 
 def _cap_V(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 114.0, 486.0
+    xL, xR = 124.0, 476.0
+    se = s.serif_ext * 0.86
     y_bot = -8.0
     dL = diagonal_limb(xL, H, CENTER_X - 6.0, y_bot, s.diag_thick)
     dR = diagonal_limb(xR, H, CENTER_X + 6.0, y_bot, s.diag_thin)
-    tsL = cap_serif(xL, H, s.diag_thick, s.serif_ext * 0.82, s.serif_ext * 0.72, s.serif_slab, s.serif_bracket)
-    tsR = cap_serif(xR, H, s.diag_thin, s.serif_ext * 0.72, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket)
+    tsL = cap_serif(xL, H, s.diag_thick, se * 0.82, se * 0.72, s.serif_slab, s.serif_bracket)
+    tsR = cap_serif(xR, H, s.diag_thin, se * 0.72, se * 0.82, s.serif_slab, s.serif_bracket)
     body = union_all([dL, dR, tsL, tsR])
     body = diff_path(body, rect(-50.0, -120.0, 650.0, -4.0))
-    trap = vertex_ink_trap(CENTER_X + 2.0, 34.0, 210.0, tip_hw=3.5, mouth_hw=19.0)
+    trap = vertex_ink_trap(CENTER_X + 2.0, 32.0, 210.0, tip_hw=3.5, mouth_hw=19.0)
     return diff_path(body, trap)
 
 
 def _cap_W(s: StyleParams) -> pathops.Path:
+    """Crisp E-Ink capital W (`WireError`, `AMNEZIA_WIRE`) with deep vertex ink-traps & 69% peak."""
     H = CAP_HEIGHT
-    outer_scale = 0.76 if s.us_weight_class >= 700 else 0.80
-    inner_scale = 0.70 if s.us_weight_class >= 700 else 0.74
+    se = s.serif_ext * 0.85
+    outer_scale = 0.69 if s.us_weight_class >= 700 else (0.72 if s.us_weight_class >= 500 else 0.75)
+    inner_scale = 0.60 if s.us_weight_class >= 700 else (0.64 if s.us_weight_class >= 500 else 0.67)
     tk_out = s.diag_thick * outer_scale
     tn_out = s.diag_thin * outer_scale
     tk_in = s.diag_thick * inner_scale
     tn_in = s.diag_thin * inner_scale
-    x1, x2, x3, x4, x5 = 88.0, 194.0, 300.0, 406.0, 512.0
-    y_mid = H * 0.73
+    x1, x2, x3, x4, x5 = 94.0, 196.0, 300.0, 404.0, 506.0
+    y_mid = H * 0.69
     d1 = diagonal_limb(x1, H, x2, -6.0, tk_out)
     d2 = diagonal_limb(x2 + 4.0, -6.0, x3, y_mid, tn_in)
     d3 = diagonal_limb(x3, y_mid, x4 - 4.0, -6.0, tk_in)
     d4 = diagonal_limb(x4, -6.0, x5, H, tn_out)
-    tsL = cap_serif(x1, H, tk_out, s.serif_ext * 0.68, s.serif_ext * 0.54, s.serif_slab, s.serif_bracket)
-    tsR = cap_serif(x5, H, tn_out, s.serif_ext * 0.54, s.serif_ext * 0.68, s.serif_slab, s.serif_bracket)
+    tsL = cap_serif(x1, H, tk_out, se * 0.64, se * 0.50, s.serif_slab, s.serif_bracket)
+    tsR = cap_serif(x5, H, tn_out, se * 0.50, se * 0.64, s.serif_slab, s.serif_bracket)
     body = union_all([d1, d2, d3, d4, tsL, tsR])
     body = diff_path(body, rect(-50.0, -120.0, 650.0, -3.0))
     body = diff_path(body, rect(x3 - 60.0, y_mid - 2.0, x3 + 60.0, H + 50.0))
+    mouth = 23.0 if s.us_weight_class >= 700 else 19.5
     traps = union_all([
-        vertex_ink_trap(x2 + 3.0, 30.0, 210.0, tip_hw=3.5, mouth_hw=18.0),
-        vertex_ink_trap(x4 + 1.0, 30.0, 210.0, tip_hw=3.5, mouth_hw=18.0),
-        vertex_ink_trap(x3 - 2.0, y_mid - 32.0, y_mid - 200.0, tip_hw=3.5, mouth_hw=17.0),
+        vertex_ink_trap(x2 + 3.0, 26.0, 225.0, tip_hw=3.5, mouth_hw=mouth),
+        vertex_ink_trap(x4 + 1.0, 26.0, 225.0, tip_hw=3.5, mouth_hw=mouth),
+        vertex_ink_trap(x3 - 2.0, y_mid - 26.0, y_mid - 210.0, tip_hw=3.5, mouth_hw=mouth * 0.92),
     ])
     return diff_path(body, traps)
 
 
 def _cap_X(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 132.0, 468.0
+    xL, xR = 142.0, 458.0
+    se = s.serif_ext * 0.86
     d1 = diagonal_limb(xL, H, xR, 0.0, s.diag_thick)
     d2 = diagonal_limb(xR - 6.0, H, xL + 6.0, 0.0, s.diag_thin)
     parts = [
         d1,
         d2,
-        cap_serif(xL, H, s.diag_thick, s.serif_ext * 0.82, s.serif_ext * 0.68, s.serif_slab, s.serif_bracket),
-        cap_serif(xR - 6.0, H, s.diag_thin, s.serif_ext * 0.68, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket),
-        foot_serif(xL + 6.0, 0.0, s.diag_thin, s.serif_ext * 0.82, s.serif_ext * 0.68, s.serif_slab, s.serif_bracket),
-        foot_serif(xR, 0.0, s.diag_thick, s.serif_ext * 0.68, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket),
+        cap_serif(xL, H, s.diag_thick, se * 0.82, se * 0.68, s.serif_slab, s.serif_bracket),
+        cap_serif(xR - 6.0, H, s.diag_thin, se * 0.68, se * 0.82, s.serif_slab, s.serif_bracket),
+        foot_serif(xL + 6.0, 0.0, s.diag_thin, se * 0.82, se * 0.68, s.serif_slab, s.serif_bracket),
+        foot_serif(xR, 0.0, s.diag_thick, se * 0.68, se * 0.82, s.serif_slab, s.serif_bracket),
     ]
     return union_all(parts)
 
 
 def _cap_Y(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 120.0, 480.0
+    xL, xR = 130.0, 470.0
+    se = s.serif_ext * 0.86
     y_join = H * 0.43
     stem = vstem(CENTER_X, 0.0, y_join + 24.0, s.stem_v)
     dL = diagonal_limb(xL, H, CENTER_X - 4.0, y_join, s.diag_thick)
     dR = diagonal_limb(xR, H, CENTER_X + 4.0, y_join, s.diag_thin)
-    tsL = cap_serif(xL, H, s.diag_thick, s.serif_ext * 0.82, s.serif_ext * 0.68, s.serif_slab, s.serif_bracket)
-    tsR = cap_serif(xR, H, s.diag_thin, s.serif_ext * 0.68, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket)
-    bs = foot_serif(CENTER_X, 0.0, s.stem_v, s.serif_ext * 1.25, s.serif_ext * 1.25, s.serif_slab, s.serif_bracket)
+    tsL = cap_serif(xL, H, s.diag_thick, se * 0.82, se * 0.68, s.serif_slab, s.serif_bracket)
+    tsR = cap_serif(xR, H, s.diag_thin, se * 0.68, se * 0.82, s.serif_slab, s.serif_bracket)
+    bs = foot_serif(CENTER_X, 0.0, s.stem_v, se * 1.25, se * 1.25, s.serif_slab, s.serif_bracket)
     return union_all([stem, dL, dR, tsL, tsR, bs])
 
 
 def _cap_Z(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    xL, xR = 114.0, 488.0
+    xL, xR = 124.0, 478.0
     top_bar = rect(xL + 8.0, H - s.stem_h, xR, H)
     bot_bar = rect(xL, 0.0, xR + 6.0, s.stem_h)
     diag = diagonal_limb(xR - s.diag_thick * 0.38, H - s.stem_h * 0.3, xL + s.diag_thick * 0.38, s.stem_h * 0.3, s.diag_thick)
-    s_top = arm_serif_v(xL + 8.0, H - s.stem_h, -s.stem_h, 80.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False, point_left=True)
-    s_bot = arm_serif_v(xR + 6.0, s.stem_h, s.stem_h, 84.0, s.serif_slab, s.serif_bracket * 0.9, point_up=True, point_left=False)
+    s_top = arm_serif_v(xL + 8.0, H - s.stem_h, -s.stem_h, 74.0, s.serif_slab, s.serif_bracket * 0.9, point_up=False, point_left=True)
+    s_bot = arm_serif_v(xR + 6.0, s.stem_h, s.stem_h, 78.0, s.serif_slab, s.serif_bracket * 0.9, point_up=True, point_left=False)
     body = union_all([top_bar, bot_bar, diag, s_top, s_bot])
     body = diff_path(body, rect(-50.0, H, 650.0, H + 120.0))
     body = diff_path(body, rect(-50.0, -120.0, 650.0, 0.0))
