@@ -1,0 +1,20 @@
+[project]
+name = "deckle-mono"
+version = "1.0.0"
+description = "Deckle Mono — An original humanist book-serif monospace typeface engineered from scratch for reading code on E-Ink displays."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "OFL-1.1" }
+dependencies = [
+    "fonttools>=4.50.0",
+    "skia-pathops>=0.8.0",
+    "cu2qu>=1.6.7",
+    "pillow>=10.0.0",
+]
+
+[project.scripts]
+build-deckle-mono = "deckle_mono.build:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
