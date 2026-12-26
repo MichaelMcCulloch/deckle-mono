@@ -28,6 +28,7 @@ from .geometry import (
     slant_italic,
     terminal_beak,
     union_all,
+    vertex_ink_trap,
     vstem,
 )
 from .params import CAP_HEIGHT, CENTER_X, StyleParams
@@ -82,9 +83,10 @@ def _cap_A(s: StyleParams) -> pathops.Path:
     fL = foot_serif(xL, 0.0, s.diag_thin, s.serif_ext * 0.85, s.serif_ext * 0.72, s.serif_slab, s.serif_bracket)
     fR = foot_serif(xR, 0.0, s.diag_thick, s.serif_ext * 0.72, s.serif_ext * 0.85, s.serif_slab, s.serif_bracket)
     body = union_all([left_leg, right_leg, bar, fL, fR])
-    # Flat editorial apex trim at H + 4
     body = diff_path(body, rect(-50.0, H + 4.0, 650.0, H + 120.0))
-    return body
+    # Subtle E-Ink inner apex ink-trap
+    trap = vertex_ink_trap(CENTER_X - 2.0, H - 38.0, H - 190.0, tip_hw=3.5, mouth_hw=18.0)
+    return diff_path(body, trap)
 
 
 def _bowl_lobe_right(x_left: float, x_right: float, y_bot: float, y_top: float, w_v: float, w_h: float, stress: float) -> pathops.Path:
@@ -281,13 +283,13 @@ def _cap_L(s: StyleParams) -> pathops.Path:
 def _cap_M(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
     xL, xR = 114.0, 486.0
-    thin_v = s.stem_v * 0.80
-    thick_v = s.stem_v * 0.90
+    thin_v = s.stem_v * 0.78
+    thick_v = s.stem_v * 0.88
     sL = vstem(xL, 0.0, H, thin_v)
     sR = vstem(xR, 0.0, H, thick_v)
-    y_vertex = 48.0
-    dL = diagonal_limb(xL + thin_v * 0.28, H, CENTER_X - 4.0, y_vertex, s.diag_thick * 0.88)
-    dR = diagonal_limb(xR - thick_v * 0.28, H, CENTER_X + 4.0, y_vertex, s.diag_thin * 0.88)
+    y_vertex = 52.0
+    dL = diagonal_limb(xL + thin_v * 0.28, H, CENTER_X - 4.0, y_vertex, s.diag_thick * 0.84)
+    dR = diagonal_limb(xR - thick_v * 0.28, H, CENTER_X + 4.0, y_vertex, s.diag_thin * 0.84)
     parts = [
         sL,
         sR,
@@ -299,10 +301,14 @@ def _cap_M(s: StyleParams) -> pathops.Path:
         foot_serif(xR, 0.0, thick_v, s.serif_ext * 0.72, s.serif_ext * 0.80, s.serif_slab, s.serif_bracket),
     ]
     body = union_all(parts)
-    # Trim clean flat vertex & top line
     body = diff_path(body, rect(-50.0, H, 650.0, H + 120.0))
     body = diff_path(body, rect(CENTER_X - 80.0, -50.0, CENTER_X + 80.0, y_vertex))
-    return body
+    traps = union_all([
+        vertex_ink_trap(CENTER_X + 2.0, y_vertex + 34.0, y_vertex + 210.0, tip_hw=3.5, mouth_hw=18.0),
+        vertex_ink_trap(xL + thin_v * 0.5 + 4.0, H - 36.0, H - 200.0, tip_hw=3.0, mouth_hw=14.0),
+        vertex_ink_trap(xR - thick_v * 0.5 - 4.0, H - 36.0, H - 200.0, tip_hw=3.0, mouth_hw=14.0),
+    ])
+    return diff_path(body, traps)
 
 
 def _cap_N(s: StyleParams) -> pathops.Path:
@@ -449,25 +455,35 @@ def _cap_V(s: StyleParams) -> pathops.Path:
     tsR = cap_serif(xR, H, s.diag_thin, s.serif_ext * 0.72, s.serif_ext * 0.82, s.serif_slab, s.serif_bracket)
     body = union_all([dL, dR, tsL, tsR])
     body = diff_path(body, rect(-50.0, -120.0, 650.0, -4.0))
-    return body
+    trap = vertex_ink_trap(CENTER_X + 2.0, 34.0, 210.0, tip_hw=3.5, mouth_hw=19.0)
+    return diff_path(body, trap)
 
 
 def _cap_W(s: StyleParams) -> pathops.Path:
     H = CAP_HEIGHT
-    tk = s.diag_thick * 0.82
-    tn = s.diag_thin * 0.80
-    x1, x2, x3, x4, x5 = 92.0, 198.0, 300.0, 402.0, 508.0
-    y_mid = H * 0.80
-    d1 = diagonal_limb(x1, H, x2, -6.0, tk)
-    d2 = diagonal_limb(x2 + 4.0, -6.0, x3, y_mid, tn)
-    d3 = diagonal_limb(x3, y_mid, x4 - 4.0, -6.0, tk)
-    d4 = diagonal_limb(x4, -6.0, x5, H, tn)
-    tsL = cap_serif(x1, H, tk, s.serif_ext * 0.72, s.serif_ext * 0.56, s.serif_slab, s.serif_bracket)
-    tsR = cap_serif(x5, H, tn, s.serif_ext * 0.56, s.serif_ext * 0.72, s.serif_slab, s.serif_bracket)
+    outer_scale = 0.76 if s.us_weight_class >= 700 else 0.80
+    inner_scale = 0.70 if s.us_weight_class >= 700 else 0.74
+    tk_out = s.diag_thick * outer_scale
+    tn_out = s.diag_thin * outer_scale
+    tk_in = s.diag_thick * inner_scale
+    tn_in = s.diag_thin * inner_scale
+    x1, x2, x3, x4, x5 = 88.0, 194.0, 300.0, 406.0, 512.0
+    y_mid = H * 0.73
+    d1 = diagonal_limb(x1, H, x2, -6.0, tk_out)
+    d2 = diagonal_limb(x2 + 4.0, -6.0, x3, y_mid, tn_in)
+    d3 = diagonal_limb(x3, y_mid, x4 - 4.0, -6.0, tk_in)
+    d4 = diagonal_limb(x4, -6.0, x5, H, tn_out)
+    tsL = cap_serif(x1, H, tk_out, s.serif_ext * 0.68, s.serif_ext * 0.54, s.serif_slab, s.serif_bracket)
+    tsR = cap_serif(x5, H, tn_out, s.serif_ext * 0.54, s.serif_ext * 0.68, s.serif_slab, s.serif_bracket)
     body = union_all([d1, d2, d3, d4, tsL, tsR])
     body = diff_path(body, rect(-50.0, -120.0, 650.0, -3.0))
     body = diff_path(body, rect(x3 - 60.0, y_mid - 2.0, x3 + 60.0, H + 50.0))
-    return body
+    traps = union_all([
+        vertex_ink_trap(x2 + 3.0, 30.0, 210.0, tip_hw=3.5, mouth_hw=18.0),
+        vertex_ink_trap(x4 + 1.0, 30.0, 210.0, tip_hw=3.5, mouth_hw=18.0),
+        vertex_ink_trap(x3 - 2.0, y_mid - 32.0, y_mid - 200.0, tip_hw=3.5, mouth_hw=17.0),
+    ])
+    return diff_path(body, traps)
 
 
 def _cap_X(s: StyleParams) -> pathops.Path:

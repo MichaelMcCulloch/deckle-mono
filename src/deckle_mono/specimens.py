@@ -112,10 +112,11 @@ def render_all_specimens(root_dir: Path | None = None) -> list[Path]:
 abcdefghijklmnopqrstuvwxyz  ßæøðþƒıł
 0123456789  <span font_features="zero=1">0123456789</span> (zero/ss01)   g vs <span font_features="ss02=1">g</span> (ss02)</span>
 
-<span font_desc="Deckle Mono Medium 12.5">Medium 500:  The quick brown fox jumps over 13 lazy dogs. [0OQo 1lI|!]</span>
-<span font_desc="Deckle Mono Bold 12.5">Bold 700:    fn verify_capsule(pk: &amp;Key, msg: &amp;[u8]) -&gt; Result&lt;bool&gt;</span>
-<span font_desc="Deckle Mono Italic 13">Italic 400:  abcdefghijklmnopqrstuvwxyz  ABCDEFGHIJKLMNOPQRSTUVWXYZ  f a e g k x y</span>
-<span font_desc="Deckle Mono Bold Italic 12.5">Bold Italic: /* True single-story cursive 'a' and sweeping book-hook 'f' */</span>
+<span font_desc="Deckle Mono Medium 12.5">Medium 500:       The quick brown fox jumped over 13 lazy dogs; [0OQo 1lI|!]</span>
+<span font_desc="Deckle Mono Bold 12.5">Bold 700:         The quick brown fox jumped over 13 lazy dogs; -&gt; Result&lt;W&gt;</span>
+<span font_desc="Deckle Mono Italic 12.5">Italic 400i:      The quick brown fox jumped over 13 lazy dogs;  f a e g k w x y</span>
+<span font_desc="Deckle Mono Medium Italic 12.5">Medium Ital 500i: The quick brown fox jumped over 13 lazy dogs;  /* unlit E-Ink */</span>
+<span font_desc="Deckle Mono Bold Italic 12.5">Bold Italic 700i: The quick brown fox jumped over 13 lazy dogs;  /* open-arm 'k' */</span>
 
 <span font_desc="Deckle Mono 11.5">Disambiguation:  0OQo0O   1lI|!1lI   ({[&lt;&gt;]})   '`"‘’“”   .,:;!?‽   @$&amp;%#*~^_
 Accented Latin:  ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ  àáâãäåçèéêëìíîïñòóôõöùúûüýÿ  ČčŘřŠšŽžŁłŐőŰű</span>"""
@@ -149,8 +150,8 @@ Unicode Arrows:   ← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ↵ ⇐ ⇑ ⇒ ⇓ �
 
     # 3. Simulated 300 PPI Carta 1200 E-Ink Code Reader View (tested against TTF build!)
     code_markup = """<span font_desc="Deckle Mono Bold 10.5" foreground="#33322E">╭─ chapter_iv/reconcile.rs ─────────────────────────────────────── 300 PPI Carta E-Ink ─╮</span>
-<span font_desc="Deckle Mono Italic 10.5" foreground="#4E4C46">/// Reconciles algebraic F₂⁶⁴ peelable sketches across an offline sneakernet quire.
-/// Notice single-story italic 'a', hooked 'f', dotted '0', and strict 600-UPM columns.</span>
+<span font_desc="Deckle Mono Medium Italic 10.5" foreground="#4C4A44">/// Reconciles algebraic F₂⁶⁴ peelable sketches across an offline sneakernet quire.
+/// Set in Medium Italic (500i) — stays crisp above the #77 L*50 Carta dither knee.</span>
 <span font_desc="Deckle Mono 10.5"><span font_desc="Deckle Mono Bold 10.5">#[derive(Clone, Debug, PartialEq, Eq)]</span>
 <span font_desc="Deckle Mono Bold 10.5">pub struct</span> SketchCell&lt;<span font_desc="Deckle Mono Italic 10.5">'a</span>&gt; {
     <span font_desc="Deckle Mono Bold 10.5">pub</span> count:   i64,

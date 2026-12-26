@@ -42,14 +42,15 @@ Named after the feathered *deckle edge* of handmade book paper, every contour is
 
 ---
 
-## Shipped Binaries (`dist/`)
+## Shipped Binaries (`dist/` — 6 Styles × 2 Formats = 12 Fonts)
 
 | Style | Weight | OTF (PostScript CFF) | TTF (TrueType `glyf`) | Best For |
 | :--- | :---: | :--- | :--- | :--- |
 | **Regular** | `400` | `dist/otf/DeckleMono-Regular.otf` | `dist/ttf/DeckleMono-Regular.ttf` | Daylight / frontlit 300 PPI E-Ink reading |
 | **Medium** | `500` | `dist/otf/DeckleMono-Medium.otf` | `dist/ttf/DeckleMono-Medium.ttf` | Unlit ambient E-Ink / higher pigment density |
 | **Bold** | `700` | `dist/otf/DeckleMono-Bold.otf` | `dist/ttf/DeckleMono-Bold.ttf` | Syntax keywords & headings |
-| **Italic** | `400i` | `dist/otf/DeckleMono-Italic.otf` | `dist/ttf/DeckleMono-Italic.ttf` | Cursive comments, docstrings & types |
+| **Italic** | `400i` | `dist/otf/DeckleMono-Italic.otf` | `dist/ttf/DeckleMono-Italic.ttf` | Cursive comments & types paired with Regular |
+| **Medium Italic** | `500i` | `dist/otf/DeckleMono-MediumItalic.otf` | `dist/ttf/DeckleMono-MediumItalic.ttf` | Grayed comments (`#55–#77`) paired with Medium |
 | **Bold Italic** | `700i` | `dist/otf/DeckleMono-BoldItalic.otf` | `dist/ttf/DeckleMono-BoldItalic.ttf` | Emphasized annotations |
 
 ---

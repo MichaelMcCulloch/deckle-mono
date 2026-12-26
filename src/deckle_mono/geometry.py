@@ -610,6 +610,26 @@ def terminal_beak(
     return rotate_about(d, dir_deg, x, y)
 
 
+def vertex_ink_trap(
+    cx: float,
+    y_tip: float,
+    y_mouth: float,
+    tip_hw: float = 3.5,
+    mouth_hw: float = 20.0,
+) -> pathops.Path:
+    """Analytical E-Ink vertex ink-trap wedge subtracted from acute V / inverted-V joins.
+
+    Prevents electrophoretic carbon microcapsule haloing from bridging narrow diagonal troughs
+    (w, W, v, V, M, A) while preserving a solid flat outer apex/base bridge.
+    """
+    return polygon([
+        (cx - tip_hw, y_tip),
+        (cx + tip_hw, y_tip),
+        (cx + mouth_hw, y_mouth),
+        (cx - mouth_hw, y_mouth),
+    ])
+
+
 def cursive_entry_hook(cx: float, y_top: float, stem_w: float, h_w: float, ext: float = 68.0) -> pathops.Path:
     """Flowing humanist italic entry pot-hook leading up into top of a stem."""
     x0 = cx - ext

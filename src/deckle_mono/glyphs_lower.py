@@ -36,6 +36,7 @@ from .geometry import (
     slant_italic,
     terminal_beak,
     union_all,
+    vertex_ink_trap,
     vstem,
 )
 from .params import ASCENDER, CENTER_X, DESCENDER, X_HEIGHT, StyleParams
@@ -408,16 +409,17 @@ def _rom_q(s: StyleParams) -> pathops.Path:
 
 
 def _rom_r(s: StyleParams) -> pathops.Path:
+    """Optically centered monospace book `r` (+16 UPM right stem + extended anchor foot)."""
     X = X_HEIGHT
-    xS = 208.0
+    xS = 224.0
     stem = vstem(xS, 0.0, X, s.stem_v)
-    hs = humanist_head_serif(xS, X, s.stem_v, s.head_ext * 1.15, s.serif_slab, s.head_drop, s.serif_bracket)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext * 1.18, s.serif_ext * 1.48, s.serif_slab, s.serif_bracket)
+    hs = humanist_head_serif(xS, X, s.stem_v, s.head_ext * 1.18, s.serif_slab, s.head_drop, s.serif_bracket)
+    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext * 1.15, s.serif_ext * 1.70, s.serif_slab, s.serif_bracket)
     arch_seg: CubicSeg = (
         (xS + 10.0, X - 132.0),
         (xS + 44.0, X + 6.0),
-        (356.0, X + 14.0),
-        (456.0, X - 42.0),
+        (368.0, X + 14.0),
+        (468.0, X - 42.0),
     )
     arch = modulated_stroke(
         [arch_seg],
@@ -426,7 +428,7 @@ def _rom_r(s: StyleParams) -> pathops.Path:
         stress_deg=s.stress_deg,
         weight_fn=lambda t: 0.76 + 0.24 * min(1.0, t * 2.2),
     )
-    lobe = book_dot(450.0, X - 54.0, s.dot_radius * 0.94, s.dot_radius * 0.90)
+    lobe = book_dot(462.0, X - 54.0, s.dot_radius * 0.94, s.dot_radius * 0.90)
     return union_all([stem, hs, bs, arch, lobe])
 
 
@@ -504,30 +506,46 @@ def _rom_u(s: StyleParams) -> pathops.Path:
 
 def _rom_v(s: StyleParams) -> pathops.Path:
     X = X_HEIGHT
-    xL, xR = 128.0, 472.0
-    dL = diagonal_limb(xL, X, CENTER_X - 5.0, -8.0, s.diag_thick * 0.96)
-    dR = diagonal_limb(xR, X, CENTER_X + 5.0, -8.0, s.diag_thin * 0.96)
-    tsL = cap_serif(xL, X, s.diag_thick * 0.96, s.serif_ext * 0.78, s.serif_ext * 0.66, s.serif_slab, s.serif_bracket * 0.88)
-    tsR = cap_serif(xR, X, s.diag_thin * 0.96, s.serif_ext * 0.66, s.serif_ext * 0.78, s.serif_slab, s.serif_bracket * 0.88)
+    xL, xR = 126.0, 474.0
+    dL = diagonal_limb(xL, X, CENTER_X - 5.0, -8.0, s.diag_thick * 0.94)
+    dR = diagonal_limb(xR, X, CENTER_X + 5.0, -8.0, s.diag_thin * 0.94)
+    tsL = cap_serif(xL, X, s.diag_thick * 0.94, s.serif_ext * 0.78, s.serif_ext * 0.66, s.serif_slab, s.serif_bracket * 0.88)
+    tsR = cap_serif(xR, X, s.diag_thin * 0.94, s.serif_ext * 0.66, s.serif_ext * 0.78, s.serif_slab, s.serif_bracket * 0.88)
     body = union_all([dL, dR, tsL, tsR])
-    return diff_path(body, rect(-50.0, -120.0, 650.0, -4.0))
+    body = diff_path(body, rect(-50.0, -120.0, 650.0, -4.0))
+    trap = vertex_ink_trap(CENTER_X + 2.0, 28.0, 185.0, tip_hw=3.5, mouth_hw=18.0)
+    return diff_path(body, trap)
 
 
 def _rom_w(s: StyleParams) -> pathops.Path:
+    """E-Ink density-equalized `w` with wider outer span, 72% center peak, and 3 vertex ink-traps."""
     X = X_HEIGHT
-    tk = s.diag_thick * 0.80
-    tn = s.diag_thin * 0.78
-    x1, x2, x3, x4, x5 = 98.0, 202.0, 300.0, 398.0, 502.0
-    y_mid = X * 0.82
-    d1 = diagonal_limb(x1, X, x2, -6.0, tk)
-    d2 = diagonal_limb(x2 + 4.0, -6.0, x3, y_mid, tn)
-    d3 = diagonal_limb(x3, y_mid, x4 - 4.0, -6.0, tk)
-    d4 = diagonal_limb(x4, -6.0, x5, X, tn)
-    tsL = cap_serif(x1, X, tk, s.serif_ext * 0.68, s.serif_ext * 0.52, s.serif_slab, s.serif_bracket * 0.85)
-    tsR = cap_serif(x5, X, tn, s.serif_ext * 0.52, s.serif_ext * 0.68, s.serif_slab, s.serif_bracket * 0.85)
+    outer_scale = 0.73 if s.us_weight_class >= 700 else (0.76 if s.us_weight_class >= 500 else 0.78)
+    inner_scale = 0.65 if s.us_weight_class >= 700 else (0.69 if s.us_weight_class >= 500 else 0.72)
+    tk_out = s.diag_thick * outer_scale
+    tn_out = s.diag_thin * outer_scale
+    tk_in = s.diag_thick * inner_scale
+    tn_in = s.diag_thin * inner_scale
+
+    x1, x2, x3, x4, x5 = 90.0, 195.0, 300.0, 405.0, 510.0
+    y_mid = X * 0.72
+    d1 = diagonal_limb(x1, X, x2, -6.0, tk_out)
+    d2 = diagonal_limb(x2 + 4.0, -6.0, x3, y_mid, tn_in)
+    d3 = diagonal_limb(x3, y_mid, x4 - 4.0, -6.0, tk_in)
+    d4 = diagonal_limb(x4, -6.0, x5, X, tn_out)
+    tsL = cap_serif(x1, X, tk_out, s.serif_ext * 0.64, s.serif_ext * 0.48, s.serif_slab, s.serif_bracket * 0.85)
+    tsR = cap_serif(x5, X, tn_out, s.serif_ext * 0.48, s.serif_ext * 0.64, s.serif_slab, s.serif_bracket * 0.85)
     body = union_all([d1, d2, d3, d4, tsL, tsR])
     body = diff_path(body, rect(-50.0, -120.0, 650.0, -3.0))
-    return diff_path(body, rect(x3 - 60.0, y_mid - 2.0, x3 + 60.0, X + 50.0))
+    body = diff_path(body, rect(x3 - 60.0, y_mid - 2.0, x3 + 60.0, X + 50.0))
+
+    trap_mouth = 21.0 if s.us_weight_class >= 700 else 17.5
+    traps = union_all([
+        vertex_ink_trap(x2 + 3.0, 26.0, 195.0, tip_hw=3.5, mouth_hw=trap_mouth),
+        vertex_ink_trap(x4 + 1.0, 26.0, 195.0, tip_hw=3.5, mouth_hw=trap_mouth),
+        vertex_ink_trap(x3 - 2.0, y_mid - 26.0, y_mid - 175.0, tip_hw=3.5, mouth_hw=trap_mouth * 0.92),
+    ])
+    return diff_path(body, traps)
 
 
 def _rom_x(s: StyleParams) -> pathops.Path:
@@ -823,21 +841,38 @@ def _ital_j(s: StyleParams) -> pathops.Path:
 
 
 def _ital_k(s: StyleParams) -> pathops.Path:
-    """Cursive looped italic `k` with curved exit hook."""
+    """Open-crotch curved book-italic `k` (never fills into a closed dark knot in Bold Italic)."""
     X = X_HEIGHT
-    xS = 160.0
+    xS = 162.0
     stem = vstem(xS, 0.0, ASCENDER, s.stem_v)
     hs = humanist_head_serif(xS, ASCENDER, s.stem_v, s.head_ext, s.serif_slab, s.head_drop, s.serif_bracket)
     bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext * 0.92, s.serif_ext * 0.55, s.serif_slab, s.serif_bracket)
-    loop_segs: list[CubicSeg] = [
-        ((xS + 14.0, X * 0.44), (274.0, X * 0.46), (446.0, X * 0.58), (446.0, X * 0.80)),
-        ((446.0, X * 0.80), (446.0, X + 6.0), (382.0, X + 12.0), (318.0, X - 26.0)),
-        ((318.0, X - 26.0), (242.0, X * 0.68), (218.0, X * 0.50), (256.0, X * 0.42)),
-    ]
-    leg_seg: CubicSeg = ((264.0, X * 0.46), (346.0, 210.0), (376.0, -8.0), (484.0, 68.0))
-    loop = modulated_stroke(loop_segs, w_v=s.stem_v * 0.86, w_h=s.stem_h * 0.90, stress_deg=s.stress_deg)
-    leg = modulated_stroke([leg_seg], w_v=s.diag_thick * 0.94, w_h=s.stem_h, stress_deg=s.stress_deg, cap_end="round")
-    return union_all([stem, hs, bs, loop, leg])
+
+    # Graceful open calligraphic upper arm arching out to a warm teardrop ball terminal
+    arm_seg: CubicSeg = (
+        (xS + 14.0, X * 0.43),
+        (246.0, X * 0.66),
+        (348.0, X + 8.0),
+        (446.0, X - 36.0),
+    )
+    arm = modulated_stroke(
+        [arm_seg],
+        w_v=s.diag_thin * 0.96,
+        w_h=s.stem_h * 0.92,
+        stress_deg=s.stress_deg,
+        weight_fn=lambda t: 0.78 + 0.22 * t,
+    )
+    lobe = book_dot(442.0, X - 48.0, s.dot_radius * 0.88, s.dot_radius * 0.84)
+
+    # Swept lower leg branching cleanly from the arm into a cursive exit pot-hook
+    leg_seg: CubicSeg = (
+        (254.0, X * 0.52),
+        (338.0, 232.0),
+        (368.0, -8.0),
+        (486.0, 72.0),
+    )
+    leg = modulated_stroke([leg_seg], w_v=s.diag_thick * 0.92, w_h=s.stem_h * 0.92, stress_deg=s.stress_deg, cap_end="round")
+    return union_all([stem, hs, bs, arm, lobe, leg])
 
 
 def _ital_l(s: StyleParams) -> pathops.Path:
@@ -898,13 +933,13 @@ def _ital_p(s: StyleParams) -> pathops.Path:
 
 def _ital_r(s: StyleParams) -> pathops.Path:
     X = X_HEIGHT
-    xS = 214.0
+    xS = 228.0
     stem = vstem(xS, 0.0, X - 22.0, s.stem_v)
-    entry = cursive_entry_hook(xS, X, s.stem_v, s.stem_h, ext=78.0)
-    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext * 1.10, s.serif_ext * 1.30, s.serif_slab, s.serif_bracket)
-    arch_seg: CubicSeg = ((xS + 10.0, X - 134.0), (xS + 44.0, X + 6.0), (356.0, X + 14.0), (456.0, X - 42.0))
+    entry = cursive_entry_hook(xS, X, s.stem_v, s.stem_h, ext=80.0)
+    bs = foot_serif(xS, 0.0, s.stem_v, s.serif_ext * 1.10, s.serif_ext * 1.48, s.serif_slab, s.serif_bracket)
+    arch_seg: CubicSeg = ((xS + 10.0, X - 134.0), (xS + 44.0, X + 6.0), (366.0, X + 14.0), (466.0, X - 42.0))
     arch = modulated_stroke([arch_seg], w_v=s.stem_v * 0.94, w_h=s.stem_h, stress_deg=s.stress_deg, weight_fn=lambda t: 0.76 + 0.24 * min(1.0, t * 2.2))
-    lobe = book_dot(450.0, X - 54.0, s.dot_radius * 0.92, s.dot_radius * 0.88)
+    lobe = book_dot(460.0, X - 54.0, s.dot_radius * 0.92, s.dot_radius * 0.88)
     return union_all([stem, entry, bs, arch, lobe])
 
 
@@ -940,21 +975,26 @@ def _ital_v(s: StyleParams) -> pathops.Path:
 
 
 def _ital_w(s: StyleParams) -> pathops.Path:
+    """Open, density-balanced cursive double-bowl `w` with cusp ink-trap relief."""
     X = X_HEIGHT
-    sv = s.stem_v * 0.85
-    sh = s.stem_h * 0.90
-    entry = cursive_entry_hook(118.0, X, sv, sh, ext=54.0)
+    w_scale = 0.76 if s.us_weight_class >= 700 else (0.79 if s.us_weight_class >= 500 else 0.82)
+    sv = s.stem_v * w_scale
+    sh = s.stem_h * 0.86
+    entry = cursive_entry_hook(108.0, X, sv, sh, ext=52.0)
+    y_cusp = X - 52.0
     segs1: list[CubicSeg] = [
-        ((118.0, X - 24.0), (118.0, 170.0), (154.0, -4.0), (212.0, -4.0)),
-        ((212.0, -4.0), (272.0, -4.0), (304.0, 180.0), (306.0, X - 28.0)),
+        ((108.0, X - 24.0), (108.0, 162.0), (146.0, -4.0), (206.0, -4.0)),
+        ((206.0, -4.0), (268.0, -4.0), (304.0, 164.0), (306.0, y_cusp)),
     ]
     segs2: list[CubicSeg] = [
-        ((306.0, X - 28.0), (306.0, 168.0), (336.0, -4.0), (394.0, -4.0)),
-        ((394.0, -4.0), (458.0, -4.0), (500.0, 200.0), (502.0, X - 6.0)),
+        ((306.0, y_cusp), (306.0, 158.0), (340.0, -4.0), (402.0, -4.0)),
+        ((402.0, -4.0), (466.0, -4.0), (508.0, 196.0), (510.0, X - 6.0)),
     ]
     b1 = modulated_stroke(segs1, w_v=sv, w_h=sh, stress_deg=s.stress_deg, cap_end="round")
     b2 = modulated_stroke(segs2, w_v=sv, w_h=sh, stress_deg=s.stress_deg, cap_end="round")
-    return union_all([entry, b1, b2])
+    body = union_all([entry, b1, b2])
+    trap = vertex_ink_trap(306.0, y_cusp - 44.0, y_cusp - 190.0, tip_hw=3.0, mouth_hw=15.0)
+    return diff_path(body, trap)
 
 
 def _ital_x(s: StyleParams) -> pathops.Path:
